@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17220f">
+<title>SOMESH UC STORE | Admin</title>
+<style>
+:root{--bg:#10150d;--panel:#1b2416;--lime:#b7e34b;--gold:#f4c84a;--muted:#aab39e;--white:#f6f8ef;--line:#3b4930}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#28351c 0,#10150d 55%);color:var(--white);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+main{max-width:850px;margin:auto;padding:24px 16px 60px}
+header{padding:18px;border-bottom:1px solid var(--line);background:#12190f}
+h1{font-size:25px;margin:0}.sub{color:var(--muted);font-size:13px}
+.panel{background:#192315;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:18px}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}
+input{width:100%;background:#0e140b;color:white;border:1px solid #4a5a38;border-radius:9px;padding:12px;margin-top:5px}
+button{border:0;border-radius:9px;padding:11px 15px;font-weight:800;cursor:pointer}
+.primary{background:var(--lime);color:#18210e}.secondary{background:#2b3821;color:white;border:1px solid #566741}.danger{background:#532b25;color:#fff}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.item{border-top:1px solid var(--line);padding:13px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.item small{display:block;color:var(--muted);margin-top:4px}
+#appPanel{display:none}.message{font-size:13px;color:var(--gold);margin-top:12px;white-space:pre-wrap}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>SOMESH UC STORE · ADMIN</h1><div class="sub">Private catalog management</div></header>
+<main>
+<section class="panel" id="loginPanel">
+  <h2>Admin Login</h2>
+  <p class="sub">Sign in using the email and password already created in Firebase Authentication.</p>
+  <label>Email address<input id="email" type="email" autocomplete="username" placeholder="Admin email"></label>
+  <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="Admin password"></label>
+  <div class="actions"><button class="primary" id="loginBtn">Login</button></div>
+  <div class="message" id="loginMessage"></div>
+</section>
+
+<section id="appPanel">
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div><h2>Catalog Editor</h2><div class="sub" id="signedInAs"></div></div>
+      <button class="secondary" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2 id="formTitle">Add UC Pack</h2>
+    <div class="grid">
+      <div><label>Base UC<input id="base" type="number" min="1" step="1" placeholder="12"></label></div>
+      <div><label>Bonus UC<input id="bonus" type="number" min="0" step="1" placeholder="1"></label></div>
+      <div><label>Price (₹)<input id="price" type="number" min="0" step="1" placeholder="15"></label></div>
+    </div>
+    <div class="actions"><button class="primary" id="saveBtn">Add Pack</button><button class="secondary" id="cancelBtn" style="display:none">Cancel Edit</button></div>
+    <div class="message" id="formMessage"></div>
+  </div>
+  <div class="panel">
+    <h2>Existing UC Packs</h2>
+    <div id="packList" class="sub">Loading…</div>
+  </div>
+</section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCotpd2y99Yh2pTz_6tpjyU5JmUuu3ujh4",
+  authDomain: "somesh-uc-store.firebaseapp.com",
+  projectId: "somesh-uc-store",
+  storageBucket: "somesh-uc-store.firebasestorage.app",
+  messagingSenderId: "966779529736",
+  appId: "1:966779529736:web:01dc65fb64dc8eed8b3fbd",
+  measurementId: "G-R5P6M3XQ4T"
+};
+const ADMIN_UID = "8aXCplpRBGfXLA0L4zu526Sg6y13";
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
+let editingId=null;
+
+const $=id=>document.getElementById(id);
+function showMessage(id,text){$(id).textContent=text;}
+function setLoggedIn(user){
+  const allowed=user && user.uid===ADMIN_UID;
+  $("loginPanel").style.display=allowed?"none":"block";
+  $("appPanel").style.display=allowed?"block":"none";
+  if(user && !allowed){
+    auth.signOut();
+    showMessage("loginMessage","This account is not authorized as the store administrator.");
+  }
+  if(allowed){
+    $("signedInAs").textContent="Signed in: "+(user.email||"Admin");
+    loadPacks();
+  }
+}
+auth.onAuthStateChanged(setLoggedIn);
+$("loginBtn").addEventListener("click",async()=>{
+  showMessage("loginMessage","");
+  try{await auth.signInWithEmailAndPassword($("email").value.trim(),$("password").value);}
+  catch(e){showMessage("loginMessage",e.message);}
+});
+$("logoutBtn").addEventListener("click",()=>auth.signOut());
+function resetForm(){
+  editingId=null;$("base").value="";$("bonus").value="";$("price").value="";
+  $("formTitle").textContent="Add UC Pack";$("saveBtn").textContent="Add Pack";$("cancelBtn").style.display="none";
+}
+$("cancelBtn").addEventListener("click",resetForm);
+async function loadPacks(){
+  $("packList").textContent="Loading…";
+  try{
+    const snap=await db.collection("packs").get();
+    const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>Number(a.base)-Number(b.base));
+    $("packList").innerHTML=rows.length?rows.map(p=>`
+      <div class="item">
+        <div><strong>${Number(p.base).toLocaleString("en-IN")} UC</strong><small>+ ${Number(p.bonus).toLocaleString("en-IN")} bonus · ₹${Number(p.price).toLocaleString("en-IN")} · ID: ${p.id}</small></div>
+        <div class="actions" style="margin:0">
+          <button class="secondary" data-edit="${p.id}">Edit</button>
+          <button class="danger" data-delete="${p.id}">Delete</button>
+        </div>
+      </div>`).join(""):"No packs found.";
+    $("packList").querySelectorAll("[data-edit]").forEach(btn=>btn.addEventListener("click",()=>{
+      const p=rows.find(x=>x.id===btn.dataset.edit);if(!p)return;
+      editingId=p.id;$("base").value=p.base;$("bonus").value=p.bonus;$("price").value=p.price;
+      $("formTitle").textContent="Edit "+p.id;$("saveBtn").textContent="Save Changes";$("cancelBtn").style.display="inline-block";
+      window.scrollTo({top:0,behavior:"smooth"});
+    }));
+    $("packList").querySelectorAll("[data-delete]").forEach(btn=>btn.addEventListener("click",async()=>{
+      if(!confirm("Delete this UC pack?"))return;
+      try{await db.collection("packs").doc(btn.dataset.delete).delete();await loadPacks();}
+      catch(e){showMessage("formMessage","Delete failed: "+e.message);}
+    }));
+  }catch(e){$("packList").textContent="Could not load packs: "+e.message;}
+}
+$("saveBtn").addEventListener("click",async()=>{
+  showMessage("formMessage","");
+  const base=Number($("base").value),bonus=Number($("bonus").value),price=Number($("price").value);
+  if(!Number.isInteger(base)||base<1||!Number.isInteger(bonus)||bonus<0||!Number.isFinite(price)||price<0){
+    showMessage("formMessage","Enter a valid Base UC, Bonus UC and Price.");return;
+  }
+  const data={base,bonus,price};
+  try{
+    if(editingId){await db.collection("packs").doc(editingId).set(data);showMessage("formMessage","Pack updated.");}
+    else{
+      const id="uc_"+base;
+      await db.collection("packs").doc(id).set(data);
+      showMessage("formMessage","Pack added.");
+    }
+    resetForm();await loadPacks();
+  }catch(e){showMessage("formMessage","Save failed: "+e.message);}
+});
+</script>
+</body>
+</html>
