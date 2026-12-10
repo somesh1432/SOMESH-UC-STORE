@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17220f">
+<title>SOMESH UC STORE</title>
+<style>
+:root{--bg:#10150d;--panel:#1b2416;--panel2:#242f1c;--lime:#b7e34b;--gold:#f4c84a;--muted:#aab39e;--white:#f6f8ef;--line:#3b4930}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#28351c 0,#10150d 55%);color:var(--white);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:#12190feF;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+.nav{max-width:1100px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:900;letter-spacing:1px;font-size:18px}.brand span{color:var(--gold)}
+.pill{border:1px solid #637743;border-radius:30px;padding:7px 11px;color:var(--lime);font-size:11px;font-weight:bold;letter-spacing:.7px}
+main{max-width:1100px;margin:auto;padding:30px 20px 60px}
+.hero{border:1px solid #52633a;border-radius:22px;padding:30px;background:linear-gradient(120deg,#29391d,#182114 65%,#34421e);position:relative;overflow:hidden}
+.hero:after{content:"UC";position:absolute;right:22px;top:0;font-size:150px;font-weight:1000;color:#ffffff0b;transform:rotate(-12deg);pointer-events:none}
+.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:2px}
+h1{font-size:clamp(32px,6vw,58px);line-height:1;margin:12px 0}.hero p{max-width:560px;color:#d5dec9;line-height:1.6;margin-bottom:0}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:30px 0 16px}.section-head h2{margin:0;font-size:23px}.section-head small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pack{background:linear-gradient(160deg,#27331d,#192116);border:1px solid var(--line);border-radius:17px;padding:18px;position:relative;overflow:hidden;transition:.2s}
+.pack:hover{transform:translateY(-3px);border-color:#9fbd4b}.pack{cursor:pointer}.pack:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.coin{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffe88a,#c98a16);color:#4b3300;font-weight:1000;font-size:17px;box-shadow:0 4px 18px #dba52c33}
+.pack h3{margin:13px 0 4px;font-size:23px}.bonus{color:var(--lime);font-size:13px;font-weight:bold}.total{margin-top:13px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.total strong{color:var(--white)}
+.notice{margin-top:22px;padding:14px 16px;border:1px solid #59663b;border-radius:13px;background:#1a2415;color:#cbd6bd;font-size:13px;line-height:1.55}
+footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var(--muted);font-size:12px}
+.modal-backdrop{display:none;position:fixed;inset:0;z-index:20;background:#000b;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.open{display:flex}.details-modal{width:min(100%,420px);background:linear-gradient(160deg,#27331d,#151e11);border:1px solid #71894a;border-radius:19px;padding:22px;box-shadow:0 20px 70px #0009}
+.modal-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.modal-top h2{margin:0;font-size:22px}.close-modal{background:transparent;border:1px solid var(--line);color:white;border-radius:8px;padding:7px 11px;font-size:18px;cursor:pointer}
+.detail-line{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--muted)}.detail-line strong{color:var(--white);text-align:right}
+.order-now{display:block;width:100%;margin-top:18px;padding:14px;border:0;border-radius:10px;background:var(--lime);color:#18210e;font-weight:900;font-size:15px;text-align:center;text-decoration:none;cursor:pointer}
+.modal-note{color:var(--muted);font-size:12px;line-height:1.5;margin:12px 0 0}
+@media(max-width:750px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){main{padding:20px 13px 40px}.hero{padding:23px 19px}.grid{gap:10px}.pack{padding:14px}.pack h3{font-size:20px}.nav{padding:12px 14px}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">SOMESH <span>UC STORE</span></div><div class="pill">GAMING CATALOG</div></div></header>
+<main>
+<section class="hero">
+<div class="eyebrow">PLAYER'S COLLECTION</div>
+<h1>UC PACKS<br><span style="color:var(--gold)">SHOWCASE</span></h1>
+<p>Browse the listed UC pack information and bonus quantities. This is an informational catalog demo.</p>
+</section>
+<div class="section-head"><h2>Available Pack Information</h2><small id="packCount"></small></div>
+<section class="grid" id="packGrid"></section>
+<div class="modal-backdrop" id="packModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="details-modal">
+  <div class="modal-top"><h2 id="modalTitle">UC Pack Details</h2><button class="close-modal" id="closeModal" aria-label="Close">×</button></div>
+  <div class="detail-line"><span>Base UC</span><strong id="detailBase"></strong></div>
+  <div class="detail-line"><span>Bonus UC</span><strong id="detailBonus"></strong></div>
+  <div class="detail-line"><span>Total UC</span><strong id="detailTotal"></strong></div>
+  <div class="detail-line"><span>Price</span><strong id="detailPrice"></strong></div>
+  <a class="order-now" id="orderNow" href="#" target="_blank" rel="noopener">ORDER NOW</a>
+  <p class="modal-note">Your selected pack details will be filled into the WhatsApp message.</p>
+ </div>
+</div>
+<div class="notice"><strong>Important:</strong> This demo displays pack information only. It does not process payments, collect account credentials, or transfer in-game currency. Check the game's official terms and use authorized channels.</div>
+
+</main>
+<footer>© <span id="year"></span> SOMESH UC STORE · Informational demo</footer>
+<script>
+const defaults=[
+ {base:12,bonus:1,price:15},{base:24,bonus:2,price:30},{base:60,bonus:6,price:70},
+ {base:300,bonus:60,price:350},{base:600,bonus:120,price:680},
+ {base:1500,bonus:450,price:1750},{base:3000,bonus:1050,price:3500},
+ {base:6000,bonus:2400,price:6800},{base:13040,bonus:5140,price:14700}
+];
+const packs=defaults;
+const money=n=>"₹"+Number(n).toLocaleString("en-IN");
+function render(){
+ document.getElementById("packCount").textContent=packs.length+" packs";
+ document.getElementById("packGrid").innerHTML=packs.map((p,i)=>`
+ <article class="pack" role="button" tabindex="0" aria-label="View ${Number(p.base).toLocaleString("en-IN")} UC pack details" onclick="openPack(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPack(${i})}">
+ <div class="coin">UC</div><h3>${Number(p.base).toLocaleString("en-IN")} UC</h3>
+ <div class="bonus">+ ${Number(p.bonus).toLocaleString("en-IN")} BONUS UC</div>
+ <div class="total"><span>Total UC</span><strong>${(Number(p.base)+Number(p.bonus)).toLocaleString("en-IN")}</strong></div>
+ <div class="total"><span>Listed price</span><strong>${money(p.price)}</strong></div>
+ <div style="margin-top:13px;color:var(--lime);font-size:12px;font-weight:800">VIEW PACK DETAILS →</div></article>`).join("");
+}
+function openPack(i){
+ const p=packs[i],base=Number(p.base),bonus=Number(p.bonus),total=base+bonus;
+ document.getElementById("detailBase").textContent=base.toLocaleString("en-IN")+" UC";
+ document.getElementById("detailBonus").textContent=bonus.toLocaleString("en-IN")+" UC";
+ document.getElementById("detailTotal").textContent=total.toLocaleString("en-IN")+" UC";
+ document.getElementById("detailPrice").textContent=money(p.price);
+ const message=`Hello, I want to order this UC pack from SOMESH UC STORE.\\nBase UC: ${base}\\nBonus UC: ${bonus}\\nTotal UC: ${total}\\nPrice: ${money(p.price)}`;
+ document.getElementById("orderNow").href="https://wa.me/917823871512?text="+encodeURIComponent(message);
+ document.getElementById("packModal").classList.add("open");
+}
+function closePack(){document.getElementById("packModal").classList.remove("open")}
+document.getElementById("closeModal").onclick=closePack;
+document.getElementById("packModal").addEventListener("click",e=>{if(e.target.id==="packModal")closePack()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePack()});
+document.getElementById("year").textContent=new Date().getFullYear();render();
+</script>
+</body></html>
